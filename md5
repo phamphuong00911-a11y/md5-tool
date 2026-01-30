@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>MD5 Analyzer Tool</title>
+  <style>
+    body {
+      background: #0f1220;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      color: #00eaff;
+    }
+    .box {
+      background: #1a1f3c;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      background: #00eaff;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🔍 Tool Phân Tích MD5</h2>
+
+<div class="box">
+  <label>Nhập chuỗi cần mã hóa:</label>
+  <input id="text" placeholder="Nhập text...">
+  <button onclick="encodeMD5()">Mã hóa MD5</button>
+  <div class="result" id="md5out"></div>
+</div>
+
+<div class="box">
+  <label>Nhập MD5 cần kiểm tra:</label>
+  <input id="hash" placeholder="Nhập MD5...">
+  <button onclick="checkMD5()">Kiểm tra MD5</button>
+  <div class="result" id="checkout"></div>
+</div>
+
+<div class="box">
+  <button onclick="verify()">So khớp text ↔ MD5</button>
+  <div class="result" id="verifyout"></div>
+</div>
+
+<script>
+async function md5(message) {
+  const msgUint8 = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('MD5', msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function isMD5(str) {
+  return /^[a-f0-9]{32}$/i.test(str);
+}
+
+async function encodeMD5() {
+  const text = document.getElementById("text").value;
+  if (!text) return;
+  document.getElementById("md5out").innerText =
+    "MD5: " + await md5(text);
+}
+
+function checkMD5() {
+  const hash = document.getElementById("hash").value;
+  document.getElementById("checkout").innerText =
+    isMD5(hash) ? "✅ MD5 hợp lệ" : "❌ Không phải MD5 chuẩn";
+}
+
+async function verify() {
+  const text = document.getElementById("text").value;
+  const hash = document.getElementById("hash").value.toLowerCase();
+  if (!text || !hash) return;
+  const encoded = await md5(text);
+  document.getElementById("verifyout").innerText =
+    encoded === hash ? "🎯 KHỚP" : "❌ KHÔNG KHỚP";
+}
+</script>
+
+</body>
+</html>
